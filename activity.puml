@@ -1,0 +1,15 @@
+@startuml
+start
+:Seleccionar miembro;
+:Seleccionar rol(es);
+:Validar miembro y rol;
+if (¿válido?) then (sí)
+  :Guardar asignación/revocación;
+  :Enviar email a Admin General;
+  :Enviar email al miembro afectado;
+  :Mostrar confirmación;
+else (no)
+  :Mostrar error;
+endif
+stop
+@enduml

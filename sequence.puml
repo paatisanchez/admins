@@ -1,0 +1,32 @@
+@startuml
+actor "Miembro (autor)" as Autor
+boundary UI
+control "ControladorPublicaciones" as C
+control "ServicioAuth" as Auth
+entity "RepoPublicacion" as Repo
+control "ServicioEmail" as Mail
+
+Autor -> UI : Abrir "Editar publicación"
+UI -> Auth : comprobarSesion()
+Auth --> UI : ok
+
+UI -> C : cargarFormulario(idPub)
+C -> Repo : obtenerPublicacion(idPub)
+Repo --> C : datos + autores
+C --> UI : datos para formulario
+
+Autor -> UI : Submit cambios
+UI -> C : editarPublicacion(idPub, cambios)
+C -> Auth : tienePermiso(Autor, idPub)?
+alt Sin permiso
+  Auth --> C : no
+  C --> UI : Error permisos
+else Permitido
+  Auth --> C : sí
+  C -> Repo : actualizarPublicacion(idPub, cambios)
+  Repo --> C : ok
+  C -> Mail : notificar(autores + admins)
+  Mail --> C : ok
+  C --> UI : OK + redirigir a detalle
+end
+@enduml

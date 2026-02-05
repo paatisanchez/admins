@@ -1,0 +1,82 @@
+@startuml
+skinparam classAttributeIconSize 0
+
+class Miembro {
+  +id: int
+  +usuario: string
+  +passwordHash: string
+  +nombre: string
+  +apellidos: string
+  +email: string
+  +fotoUrl: string
+  +estado: EstadoMiembro
+}
+
+enum EstadoMiembro {
+  ACTUAL
+  EX_MIEMBRO
+}
+
+class Rol {
+  +idRol: int
+  +nombre: string
+}
+
+class MiembroRol {
+  +fechaAsignacion: date
+}
+
+Miembro "1" -- "0..*" MiembroRol
+Rol "1" -- "0..*" MiembroRol
+
+class Proyecto {
+  +idProyecto: int
+  +nombre: string
+  +descripcion: string
+  +fechaInicio: date
+  +fechaFin: date
+  +presupuesto: decimal
+}
+
+Miembro "1" <-- "0..*" Proyecto : responsable
+
+class ParticipacionProyecto {
+}
+
+Proyecto "1" -- "0..*" ParticipacionProyecto
+Miembro "1" -- "0..*" ParticipacionProyecto
+
+class ComentarioProyecto {
+  +idComentario: int
+  +texto: string
+  +fecha: date
+}
+
+Proyecto "1" -- "0..*" ComentarioProyecto
+Miembro "1" -- "0..*" ComentarioProyecto : autor
+
+class Publicacion {
+  +idPublicacion: int
+  +titulo: string
+  +resumen: string
+  +venue: string
+  +fechaPublicacion: date
+  +ficheroUrl: string
+}
+
+class AutoriaGrupo {
+  +ordenAutor: int
+}
+
+Publicacion "1" -- "1..*" AutoriaGrupo
+Miembro "1" -- "0..*" AutoriaGrupo
+
+class AutorExterno {
+  +idAutorExterno: int
+  +nombreCompleto: string
+  +afiliacion: string
+}
+
+Publicacion "1" -- "0..*" AutorExterno
+
+@enduml

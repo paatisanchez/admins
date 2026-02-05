@@ -1,0 +1,92 @@
+@startuml
+left to right direction
+
+actor "Público" as Publico
+actor "Miembro\n(autenticado)" as Miembro
+actor "Admin General" as AdminG
+actor "Admin Miembros" as AdminM
+actor "Admin Proyectos" as AdminP
+actor "Admin Publicaciones" as AdminPub
+
+rectangle "Administrador de Información sobre Investigación" {
+
+  (Iniciar sesión) as UC_Login
+  (Cerrar sesión) as UC_Logout
+
+  (Listar miembros actuales) as UC_ListMiembros
+  (Buscar miembros) as UC_BuscarMiembros
+  (Editar mi perfil) as UC_EditMiPerfil
+  (Crear miembro) as UC_CrearMiembro
+  (Editar miembro) as UC_EditMiembro
+  (Notificar cambios de perfil por email) as UC_EmailPerfil
+
+  (Crear cuenta) as UC_CrearCuenta
+  (Asignar roles) as UC_AsigRoles
+  (Revocar roles) as UC_RevRoles
+  (Notificar cambio de rol por email) as UC_EmailRol
+
+  (Listar proyectos) as UC_ListProy
+  (Ver detalle proyecto) as UC_DetProy
+  (Buscar proyectos) as UC_BuscarProy
+  (Filtrar por presupuesto) as UC_FiltroPres
+  (Crear proyecto) as UC_CrearProy
+  (Editar proyecto) as UC_EditProy
+  (Eliminar proyecto) as UC_DelProy
+  (Añadir comentario de avance) as UC_ComentProy
+
+  (Listar publicaciones) as UC_ListPub
+  (Ver detalle publicación) as UC_DetPub
+  (Buscar publicaciones) as UC_BuscarPub
+  (Descargar fichero publicación) as UC_DownloadPub
+  (Crear publicación) as UC_CrearPub
+  (Editar publicación) as UC_EditPub
+  (Eliminar publicación) as UC_DelPub
+  (Notificar acción en publicación por email) as UC_EmailPub
+}
+
+Publico --> UC_ListMiembros
+Publico --> UC_BuscarMiembros
+
+Miembro --> UC_Login
+Miembro --> UC_Logout
+Miembro --> UC_EditMiPerfil
+
+AdminM --> UC_CrearMiembro
+AdminM --> UC_EditMiembro
+UC_CrearMiembro .> UC_EmailPerfil : <<include>>
+UC_EditMiembro .> UC_EmailPerfil : <<include>>
+
+AdminG --> UC_CrearCuenta
+AdminG --> UC_AsigRoles
+AdminG --> UC_RevRoles
+UC_AsigRoles .> UC_EmailRol : <<include>>
+UC_RevRoles .> UC_EmailRol : <<include>>
+
+Publico --> UC_ListProy
+Publico --> UC_DetProy
+Publico --> UC_BuscarProy
+Publico --> UC_FiltroPres
+
+AdminP --> UC_CrearProy
+AdminP --> UC_EditProy
+AdminP --> UC_DelProy
+Miembro --> UC_EditProy
+Miembro --> UC_ComentProy
+
+Publico --> UC_ListPub
+Publico --> UC_DetPub
+Publico --> UC_BuscarPub
+
+Miembro --> UC_ListPub
+Miembro --> UC_DetPub
+Miembro --> UC_BuscarPub
+Miembro --> UC_DownloadPub
+
+AdminPub --> UC_CrearPub
+AdminPub --> UC_EditPub
+AdminPub --> UC_DelPub
+UC_CrearPub .> UC_EmailPub : <<include>>
+UC_EditPub .> UC_EmailPub : <<include>>
+UC_DelPub .> UC_EmailPub : <<include>>
+
+@enduml

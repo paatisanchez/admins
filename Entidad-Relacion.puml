@@ -1,0 +1,101 @@
+@startuml
+' ER model (PK/FK + cardinalidades) derivado del diagrama de clases adjuntado
+
+hide methods
+hide stereotypes
+skinparam linetype ortho
+
+entity "MIEMBRO" as MIEMBRO {
+  * id : int <<PK>>
+  --
+  usuario : string
+  passwordHash : string
+  nombre : string
+  apellidos : string
+  email : string
+  fotoUrl : string
+  estado : EstadoMiembro
+}
+
+entity "ROL" as ROL {
+  * idRol : int <<PK>>
+  --
+  nombre : string
+}
+
+entity "MIEMBRO_ROL" as MIEMBRO_ROL {
+  * idMiembro : int <<PK, FK>>
+  * idRol     : int <<PK, FK>>
+  --
+  fechaAsignacion : date
+}
+
+entity "PROYECTO" as PROYECTO {
+  * idProyecto : int <<PK>>
+  --
+  nombre : string
+  descripcion : string
+  fechaInicio : date
+  fechaFin : date
+  presupuesto : decimal
+  idResponsable : int <<FK>>
+}
+
+entity "PARTICIPACION_PROYECTO" as PART_PROY {
+  * idProyecto : int <<PK, FK>>
+  * idMiembro  : int <<PK, FK>>
+}
+
+entity "COMENTARIO_PROYECTO" as COM_PROY {
+  * idComentario : int <<PK>>
+  --
+  texto : string
+  fecha : date
+  idProyecto : int <<FK>>
+  idAutor    : int <<FK>>
+}
+
+entity "PUBLICACION" as PUBLICACION {
+  * idPublicacion : int <<PK>>
+  --
+  titulo : string
+  resumen : string
+  venue : string
+  fechaPublicacion : date
+  ficheroUrl : string
+}
+
+entity "AUTORIA_GRUPO" as AUTORIA {
+  * idPublicacion : int <<PK, FK>>
+  * idMiembro     : int <<PK, FK>>
+  --
+  ordenAutor : int
+}
+
+entity "AUTOR_EXTERNO" as AUTOR_EXT {
+  * idAutorExterno : int <<PK>>
+  --
+  nombreCompleto : string
+  afiliacion : string
+  idPublicacion : int <<FK>>
+}
+
+' Relaciones (crow's foot)
+MIEMBRO ||--o{ MIEMBRO_ROL : tiene
+ROL     ||--o{ MIEMBRO_ROL : asigna
+
+MIEMBRO ||--o{ PROYECTO : "responsable de"
+PROYECTO }o--|| MIEMBRO : responsable
+
+PROYECTO ||--o{ PART_PROY : incluye
+MIEMBRO  ||--o{ PART_PROY : participa
+
+PROYECTO ||--o{ COM_PROY : tiene
+MIEMBRO  ||--o{ COM_PROY : autor
+
+PUBLICACION ||--o{ AUTORIA : tiene autores
+MIEMBRO     ||--o{ AUTORIA : es autor
+
+PUBLICACION ||--o{ AUTOR_EXT : incluye
+
+@enduml

@@ -1,0 +1,120 @@
+@startuml
+' WebML (hipertexto) para ADMIN PROYECTOS y ADMIN PUBLICACIONES
+' Páginas + unidades (Index/Data/Entry) + acciones (Create/Modify/Delete) + enlaces
+
+skinparam linetype ortho
+left to right direction
+
+rectangle "Área: Administración de Proyectos" as AREA_PROY {
+
+  rectangle "Página: Listar proyectos" as P_LIST_PROY {
+    [IndexUnit: Proyecto] as IU_PROY
+  }
+
+  rectangle "Página: Detalle de proyecto" as P_DET_PROY {
+    [DataUnit: Proyecto] as DU_PROY
+    [Link: responsable -> Detalles miembro] as L_RESP
+    [Link: miembros involucrados -> Detalles miembro] as L_INV
+    [Link: Editar proyecto] as L_EDIT_PROY
+    [Link: Eliminar proyecto] as L_DEL_PROY
+  }
+
+  rectangle "Página: Agregar proyecto" as P_ADD_PROY {
+    [EntryForm: campos Proyecto] as FORM_ADD_PROY
+    [CreateUnit: Proyecto] as CU_PROY
+  }
+
+  rectangle "Página: Editar proyecto" as P_EDIT_PROY {
+    [DataUnit: Proyecto] as DU_EDIT_PROY
+    [EntryForm: campos Proyecto] as FORM_EDIT_PROY
+    [ModifyUnit: Proyecto] as MU_PROY
+  }
+
+  rectangle "Página: Eliminar proyecto" as P_DEL_PROY {
+    [DataUnit: Proyecto] as DU_DEL_PROY
+    [DeleteUnit: Proyecto] as DELU_PROY
+  }
+}
+
+rectangle "Área: Administración de Publicaciones" as AREA_PUB {
+
+  rectangle "Página: Listar publicaciones" as P_LIST_PUB {
+    [IndexUnit: Publicacion] as IU_PUB
+  }
+
+  rectangle "Página: Detalle de publicación" as P_DET_PUB {
+    [DataUnit: Publicacion] as DU_PUB
+    [Link: autores -> Detalles miembro] as L_AUTORES
+    [Link: Editar publicación] as L_EDIT_PUB
+    [Link: Eliminar publicación] as L_DEL_PUB
+  }
+
+  rectangle "Página: Agregar publicación" as P_ADD_PUB {
+    [EntryForm: campos Publicacion] as FORM_ADD_PUB
+    [CreateUnit: Publicacion] as CU_PUB
+  }
+
+  rectangle "Página: Editar publicación" as P_EDIT_PUB {
+    [DataUnit: Publicacion] as DU_EDIT_PUB
+    [EntryForm: campos Publicacion] as FORM_EDIT_PUB
+    [ModifyUnit: Publicacion] as MU_PUB
+  }
+
+  rectangle "Página: Eliminar publicación" as P_DEL_PUB {
+    [DataUnit: Publicacion] as DU_DEL_PUB
+    [DeleteUnit: Publicacion] as DELU_PUB
+  }
+}
+
+rectangle "Página compartida: Detalles miembro" as P_DET_MIEMBRO {
+  [DataUnit: Miembro] as DU_MIEMBRO
+}
+
+' --- ENLACES / FLOJOS (Proyectos) ---
+IU_PROY --> DU_PROY : seleccionar idProyecto
+P_LIST_PROY --> P_DET_PROY : link (idProyecto)
+
+P_LIST_PROY --> P_ADD_PROY : link "Agregar proyecto"
+
+FORM_ADD_PROY --> CU_PROY : submit
+CU_PROY --> P_ADD_PROY : si error -> misma página
+CU_PROY --> P_DET_PROY : si OK -> detalle (idProyecto)
+
+L_EDIT_PROY --> DU_EDIT_PROY : pasar idProyecto
+DU_EDIT_PROY --> FORM_EDIT_PROY : pre-cargar campos
+FORM_EDIT_PROY --> MU_PROY : submit
+MU_PROY --> P_EDIT_PROY : si error -> misma página
+MU_PROY --> P_DET_PROY : si OK -> detalle
+
+L_DEL_PROY --> DU_DEL_PROY : pasar idProyecto
+DU_DEL_PROY --> DELU_PROY : confirmar
+DELU_PROY --> P_LIST_PROY : tras borrar
+
+' Enlaces desde Detalle proyecto a Detalles miembro
+L_RESP --> DU_MIEMBRO : idResponsable
+L_INV  --> DU_MIEMBRO : idMiembro (participantes)
+
+' --- ENLACES / FLUJOS (Publicaciones) ---
+IU_PUB --> DU_PUB : seleccionar idPublicacion
+P_LIST_PUB --> P_DET_PUB : link (idPublicacion)
+
+P_LIST_PUB --> P_ADD_PUB : link "Agregar publicación"
+
+FORM_ADD_PUB --> CU_PUB : submit
+CU_PUB --> P_ADD_PUB : si error -> misma página
+CU_PUB --> P_DET_PUB : si OK -> detalle (idPublicacion)
+
+L_EDIT_PUB --> DU_EDIT_PUB : pasar idPublicacion
+DU_EDIT_PUB --> FORM_EDIT_PUB : pre-cargar campos
+FORM_EDIT_PUB --> MU_PUB : submit
+MU_PUB --> P_EDIT_PUB : si error -> misma página
+MU_PUB --> P_DET_PUB : si OK -> detalle
+
+L_DEL_PUB --> DU_DEL_PUB : pasar idPublicacion
+DU_DEL_PUB --> DELU_PUB : confirmar
+DELU_PUB --> P_LIST_PUB : tras borrar
+
+' Enlace desde Detalle publicación a Detalles miembro (autores)
+L_AUTORES --> DU_MIEMBRO : idMiembro (autores)
+
+@enduml
